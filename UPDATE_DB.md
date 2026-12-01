@@ -69,7 +69,7 @@ docker run --rm -v "$PWD/data:/opt/dependency-check/data" conchoid/dependency-ch
 
 ### 4. イメージに入れる
 
-`Dockerfile` / `Dockerfile-arm64` で、`setup.sh` の実行後に `data/` を COPY する。
+`Dockerfile` で、`setup.sh` の実行後に `data/` を COPY する。Dockerfile は amd64 / arm64 の両方を buildx でビルドする。
 `COPY` と `chmod -R` を別レイヤーにすると DB が二重に保持されて約250MB以上膨らむため、
 `--chmod` で1レイヤーにまとめる。
 
@@ -94,14 +94,14 @@ rm -f dependency-check-report.json
 ## 注意
 
 - バージョンを上げるたびに、手順1〜4をやり直す。古い DB は使い回さない。
-- arm64 版にも同じ `data/` を使える(QEMU 上で確認済み)。
+- amd64 / arm64 の両方に同じ `data/` を使える(QEMU 上で確認済み)。
   H2 のファイル形式は CPU アーキテクチャに依存しないはず。
 - `|| true` で失敗を隠さない。DB なしのイメージが成功扱いで出来るため。
 - 2026-10-06 に手順1〜4を実行し、x64 版で検証済み。
   取得は約3時間、`odc.mv.db` は 239MB(defrag 後)。
   ビルドしたイメージでは、キーなし・`--noupdate` でスキャンが完了し、26件を検出した。
   `docker history` と環境変数にキーは残っていない。イメージサイズは 1.46GB。
-- arm64 版も同じ `data/` で検証済み(QEMU 上でビルド・スキャン。26件検出、キー残留なし)。実機の arm64 では未確認。
+- arm64 も同じ `data/` で検証済み(QEMU 上でビルド・スキャン。26件検出、キー残留なし)。実機の arm64 では未確認。
 
 ## 失敗例(参考)
 
